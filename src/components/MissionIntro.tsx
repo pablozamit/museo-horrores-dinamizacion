@@ -40,6 +40,9 @@ export default function MissionIntro({ onComplete }: MissionIntroProps) {
       setErrors(newErrors);
       return;
     }
+    // Forzar el cierre inmediato del teclado en dispositivos móviles
+    (document.activeElement as HTMLElement)?.blur();
+
     const progress = createInitialProgress(name, email);
     saveProgress(progress);
     setPhase('welcome');

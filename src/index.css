@@ -35,23 +35,38 @@
 }
 
 /* ============================================
-   GLOBAL RESET WITHIN CONTAINER
+   GLOBAL RESET AND SCROLL LOCKS
    ============================================ */
-#funnel-interactivo {
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  background: #0a0a1e;
+}
+
+/* De forma adaptativa, cuando el juego está activo, bloqueamos totalmente el scroll y fijamos la pantalla */
+html.fi-game-active,
+body.fi-game-active {
+  height: 100% !important;
+  overflow: hidden !important;
+}
+
+#root, .fi-app {
   font-family: var(--fi-font-sans);
-  color: var(--fi-text);
-  background: var(--fi-bg);
+  color: var(--fi-white);
+  background: #0a0a1e;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   position: relative;
-  overflow: hidden;
+  width: 100%;
   min-height: 100vh;
 }
 
-#funnel-interactivo *,
-#funnel-interactivo *::before,
-#funnel-interactivo *::after {
+/* Reset de box-sizing global para evitar desajustes y bordes/paddings estirados */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -2178,7 +2193,7 @@
    ============================================ */
 .fi-mobile-portals-overlay {
   position: absolute;
-  top: 16px; /* Con la barra de progreso eliminada, lo colocamos en el margen superior */
+  top: calc(24px + env(safe-area-inset-top, 0px)); /* Espaciado premium que evita notches y muescas en móvil */
   left: 0;
   right: 0;
   z-index: 15;

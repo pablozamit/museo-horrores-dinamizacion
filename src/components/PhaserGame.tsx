@@ -52,6 +52,12 @@ function PhaserGame({ ref: externalRef }: PhaserGameProps) {
     const game = StartGame('phaser-container');
     refToUse.current.game = game;
 
+    // Forzar foco en la ventana y el canvas para asegurar que el bucle de juego comience sin pausas
+    window.focus();
+    const focusTimeout = setTimeout(() => {
+      game.canvas?.focus();
+    }, 100);
+
     // 2. Observar los cambios reales de tamaño del contenedor en el DOM móvil
     const container = document.getElementById('phaser-container');
     let resizeObserver: ResizeObserver | null = null;
@@ -77,6 +83,7 @@ function PhaserGame({ ref: externalRef }: PhaserGameProps) {
 
     return () => {
       EventBus.off('current-scene-ready', handleSceneReady);
+      clearTimeout(focusTimeout);
       if (resizeObserver) {
         resizeObserver.disconnect();
       }

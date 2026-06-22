@@ -48,6 +48,7 @@ const config: Phaser.Types.Core.GameConfig = {
   input: {
     activePointers: 3,
   },
+  autoFocus: true,
   banner: false,
   scene: [PreloadScene, HubScene, PillarScene, RoomScene],
 };
@@ -68,6 +69,12 @@ export default function StartGame(containerId: string): Phaser.Game {
     ...config,
     parent: containerId,
   });
+
+  // Prevenir que el juego se pause cuando pierde el foco (p. ej., al descalzar formularios)
+  (game as any).disableVisibilityChange = true;
+  if (game.sound) {
+    (game.sound as any).pauseOnBlur = false;
+  }
 
   EventBus.emit('game-ready', game);
 

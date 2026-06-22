@@ -181,8 +181,33 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    // Asegurar que el viewport móvil se resetea a la parte superior y no queda descuadrado por el teclado
+    window.scrollTo(0, 0);
+
+    // Barrido defensivo secuencial con retardos para sincronizar la restauración con la bajada del teclado virtual en iOS Safari
+    const scrollTimers = [50, 150, 350].map((delay) =>
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+      }, delay)
+    );
+
+    if (phase === 'hub' || phase === 'pillar') {
+      document.body.classList.add('fi-game-active');
+      document.documentElement.classList.add('fi-game-active');
+    } else {
+      document.body.classList.remove('fi-game-active');
+      document.documentElement.classList.remove('fi-game-active');
+    }
+
     const sm = gameRef.current.scene?.scene;
-    if (phase !== 'hub' || !sm) return;
+    if (phase !== 'hub' || !sm) {
+      return () => {
+        scrollTimers.forEach(clearTimeout);
+        document.body.classList.remove('fi-game-active');
+        document.documentElement.classList.remove('fi-game-active');
+      };
+    }
+    
     if (sm.isActive('PreloadScene')) return;
     if (sm.isActive('HubScene')) return;
     if (sm.isSleeping('HubScene')) {
@@ -190,11 +215,18 @@ export default function App() {
     } else {
       sm.start('HubScene');
     }
+
+    return () => {
+      scrollTimers.forEach(clearTimeout);
+      document.body.classList.remove('fi-game-active');
+      document.documentElement.classList.remove('fi-game-active');
+    };
   }, [phase]);
 
   const handleMissionComplete = (newProgress: GameProgress): void => {
     setProgress(newProgress);
     setPhase('hub');
+    window.scrollTo(0, 0);
     EventBus.emit('lead-capture-complete');
   };
 
