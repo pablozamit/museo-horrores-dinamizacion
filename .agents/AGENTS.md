@@ -44,4 +44,20 @@ Este archivo sirve como memoria y checkpoint para futuras conversaciones en este
    - **Mecanismo**: Este observer monitoriza continuamente las dimensiones físicas reales del contenedor en el DOM. Cuando el layout se asienta (por ejemplo, tras pasar de `<MissionIntro />` al juego), captura los valores reales de `width` y `height` y llama a `game.scale.resize(width, height)`. Esto sincroniza y recalcula al instante la resolución de dibujo interna y el escalado de Phaser con total precisión, garantizando nitidez perfecta y coordenadas de hitboxes exactas en cualquier dispositivo móvil.
    - **Limpieza**: Se desconecta el `ResizeObserver` de forma limpia al desmontar el componente para evitar fugas de memoria.
 
+## Checkpoint - Resolución de Congelamiento y Desfase de Pantalla en Safari iOS (v2.3)
 
+1. **Evitar Congelamiento por Pérdida de Foco (Pantalla Morada)**:
+   - **El problema**: Al desmontar el formulario de registro (donde el foco del navegador estaba en los inputs de React), se disparaba un evento `blur`. Cuando Phaser se instanciaba e intentaba correr en el mismo ciclo, detectaba el `blur` de la ventana y pausaba completamente su ciclo de actualización y timers. Esto provocaba que el juego se quedara congelado en la pantalla de fondo color púrpura hasta que el usuario hiciera un clic manual para reactivarlo.
+   - **La solución**: Se forzó la desactivación de la pausa por foco en Phaser:
+     - Programáticamente se configuró `(game as any).disableVisibilityChange = true` y `(game.sound as any).pauseOnBlur = false` en `src/game/main.ts`.
+     - Se añadió `autoFocus: true` a la configuración global de Phaser.
+     - Se forzó el foco a nivel del DOM en `PhaserGame.tsx` 100ms después del montaje usando `window.focus()` y `game.canvas?.focus()`.
+   - **Resultado**: El juego transiciona de forma fluida y completamente automática desde el formulario hasta la aparición de Ágata y los portales sin requerir clics redundantes.
+
+2. **Resolución de Desfase Vertical / Portales Cortados en Safari iOS**:
+   - **El problema**: Al abrir el teclado virtual en iOS Safari, el navegador desplaza el viewport hacia arriba para enfocar los inputs de texto. Si el elemento `html` o `body` tiene `position: fixed` activo en CSS, el navegador bloquea la posición de scroll desplazada y no permite que llamadas a `window.scrollTo` la reseteen. Al desmontarse el teclado, la pantalla quedaba desplazada hacia arriba permanentemente, cortando los botones de los portales móviles superiores.
+   - **La solución**:
+     - Se eliminó `position: fixed !important;` de `html.fi-game-active, body.fi-game-active` en `src/index.css`, manteniendo únicamente `height: 100% !important; overflow: hidden !important;` para retener el bloqueo contra deslizamientos de usuario.
+     - Se forzó el desenfoque inmediato del teclado en `MissionIntro.tsx` llamando a `(document.activeElement as HTMLElement)?.blur()` en el submit.
+     - En `App.tsx` se implementó un barrido defensivo y secuencial de restauración de scroll (`window.scrollTo(0, 0)`) inmediatamente y tras `50ms`, `150ms` y `350ms` para sincronizarse perfectamente con la animación nativa de bajada del teclado en iOS.
+     - Se mejoró la posición superior del overlay móvil (`.fi-mobile-portals-overlay`) en `src/index.css` utilizando `top: calc(24px + env(safe-area-inset-top, 0px))` para evitar notches o la barra de herramientas del sistema.
