@@ -28,7 +28,7 @@ export default function FinalScreen({ userName }: FinalScreenProps) {
           acompañamiento para que tu marca no acabe en este cementerio.
         </p>
         <a
-          href="https://agatapuig.com/experto-universitario-en-dinamizacion-digital-2025/"
+          href="https://agatapuig.com/experto-universitario-en-dinamizacion-digital-2026-ev"
           className="fi-cta-btn fi-cta-btn--giant"
           target="_blank"
           rel="noopener noreferrer"
