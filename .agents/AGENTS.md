@@ -36,3 +36,12 @@ Este archivo sirve como memoria y checkpoint para futuras conversaciones en este
    - En `HubScene.ts`, si hay pilares completados, se emite el evento `'start-hub-return'` con la cantidad de pilares completados (`completedCount`), controlado por una variable defensiva `returnDialoguePlayed` para evitar disparadores múltiples en una misma carga.
    - En `AgataDialogueOverlay.tsx`, se gestiona este evento y se muestra un diálogo dinámico donde Ágata felicita al jugador y le indica cuántos pilares le restan para purificar el Museo (1, 2 o 3 pilares restantes), dándole una experiencia viva y de alta calidad.
 
+## Checkpoint - Corrección de Escala y Resolución en Móviles (v2.2)
+
+1. **Sincronización Dinámica del Tamaño del Canvas**:
+   - **El problema**: En móviles (especialmente al desplegar en producción como Vercel), la primera pantalla del juego aparecía pixelada o "ampliada"/cortada debido a que Phaser se instanciaba síncronamente antes de que el navegador móvil terminara de calcular las dimensiones finales basadas en flexbox y `100dvh`. Al no dispararse un evento global `window.onresize`, Phaser quedaba bloqueado en una resolución inicial incorrecta/pequeña, y el canvas se estiraba mediante CSS, degradando la calidad.
+   - **La solución**: Se integró un `ResizeObserver` nativo sobre el div contenedor `#phaser-container` en `PhaserGame.tsx`. 
+   - **Mecanismo**: Este observer monitoriza continuamente las dimensiones físicas reales del contenedor en el DOM. Cuando el layout se asienta (por ejemplo, tras pasar de `<MissionIntro />` al juego), captura los valores reales de `width` y `height` y llama a `game.scale.resize(width, height)`. Esto sincroniza y recalcula al instante la resolución de dibujo interna y el escalado de Phaser con total precisión, garantizando nitidez perfecta y coordenadas de hitboxes exactas en cualquier dispositivo móvil.
+   - **Limpieza**: Se desconecta el `ResizeObserver` de forma limpia al desmontar el componente para evitar fugas de memoria.
+
+
