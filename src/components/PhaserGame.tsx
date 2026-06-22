@@ -48,8 +48,26 @@ function PhaserGame({ ref: externalRef }: PhaserGameProps) {
   const refToUse: RefObject<IRefPhaserGame> = (externalRef ?? internalRef) as RefObject<IRefPhaserGame>;
 
   useEffect(() => {
+    // 1. Inicializar el juego
     const game = StartGame('phaser-container');
     refToUse.current.game = game;
+
+    // 2. Observar los cambios reales de tamaño del contenedor en el DOM móvil
+    const container = document.getElementById('phaser-container');
+    let resizeObserver: ResizeObserver | null = null;
+
+    if (container && typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const { width, height } = entry.contentRect;
+          if (width > 0 && height > 0) {
+            // Sincroniza la resolución interna de Phaser con las dimensiones reales ya renderizadas
+            game.scale.resize(width, height);
+          }
+        }
+      });
+      resizeObserver.observe(container);
+    }
 
     const handleSceneReady = (scene: Phaser.Scene): void => {
       refToUse.current.scene = scene;
@@ -59,6 +77,9 @@ function PhaserGame({ ref: externalRef }: PhaserGameProps) {
 
     return () => {
       EventBus.off('current-scene-ready', handleSceneReady);
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+      }
       const ref = refToUse.current;
       ref.game = null;
       ref.scene = null;
