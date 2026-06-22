@@ -16,6 +16,7 @@ export default function MissionIntro({ onComplete }: MissionIntroProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [errors, setErrors] = useState<{ name?: string; email?: string }>({});
+  const [savedProgress, setSavedProgress] = useState<GameProgress | null>(null);
 
   // Genera partículas para el efecto de bienvenida
   const [particles] = useState(() =>
@@ -40,17 +41,17 @@ export default function MissionIntro({ onComplete }: MissionIntroProps) {
       setErrors(newErrors);
       return;
     }
-    // Forzar el cierre inmediato del teclado en dispositivos móviles
+    // Forzar el cierre inmediato del teclado en dispositivos móviles y restablecer el scroll
     (document.activeElement as HTMLElement)?.blur();
+    window.scrollTo(0, 0);
+    document.body.scrollTop = 0;
+    document.documentElement.scrollTop = 0;
 
     const progress = createInitialProgress(name, email);
     saveProgress(progress);
+    setSavedProgress(progress);
     setPhase('welcome');
     EventBus.emit('lead-capture-complete', progress);
-    
-    // CORREGIDO: Subimos de 1600ms a 3500ms para dar tiempo a leer y permitir 
-    // que el ciclo de vida de las partículas de framer-motion termine limpiamente.
-    setTimeout(() => onComplete(progress), 3500);
   };
 
   return (
@@ -213,6 +214,30 @@ export default function MissionIntro({ onComplete }: MissionIntroProps) {
                 >
                   Tu investigación comienza ahora... si te atreves.
                 </motion.p>
+                <motion.button
+                  type="button"
+                  className="fi-cta-btn fi-cta-btn--gold fi-cta-btn--giant"
+                  style={{ marginTop: '28px', position: 'relative', zIndex: 100 }}
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 1.2, duration: 0.5 }}
+                  onClick={() => {
+                    if (savedProgress) {
+                      window.scrollTo(0, 0);
+                      document.body.scrollTop = 0;
+                      document.documentElement.scrollTop = 0;
+                      onComplete(savedProgress);
+                    }
+                  }}
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
+                >
+                  Comenzar Investigación 💀
+                  <svg className="fi-btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </motion.button>
               </motion.div>
             )}
           </AnimatePresence>

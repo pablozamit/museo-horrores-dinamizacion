@@ -10,6 +10,14 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   preload(): void {
+    // Comunicar el progreso de carga a React para la barra de carga premium
+    this.load.on('progress', (value: number) => {
+      EventBus.emit('preload-progress', value);
+    });
+    this.load.on('complete', () => {
+      EventBus.emit('preload-complete');
+    });
+
     this.load.spritesheet('agata-idle', '/assets/characters/agata-idle.png', {
       frameWidth: AGATA_FRAME_WIDTH,
       frameHeight: AGATA_FRAME_HEIGHT,

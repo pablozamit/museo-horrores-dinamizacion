@@ -4,6 +4,8 @@ import MissionIntro from './components/MissionIntro';
 import FinalScreen from './components/FinalScreen';
 import AgataDialogueOverlay from './components/AgataDialogueOverlay';
 import MobilePortalsOverlay from './components/MobilePortalsOverlay';
+import GameLoadingOverlay from './components/GameLoadingOverlay';
+
 
 import { EventBus } from './game/EventBus';
 import { loadProgress, saveProgress, type GameProgress } from './game/utils/storage';
@@ -237,6 +239,7 @@ export default function App() {
       {(phase === 'hub' || phase === 'pillar') && (
         <div className="fi-game-stage">
           <PhaserGame ref={gameRef} />
+          <GameLoadingOverlay />
           {/* CORREGIDO: El overlay ahora está dentro del stage y se renderiza en ambas fases */}
           <AgataDialogueOverlay />
           

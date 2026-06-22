@@ -5,6 +5,47 @@ import { HubScene } from './scenes/HubScene';
 import { PillarScene } from './scenes/PillarScene';
 import { RoomScene } from './scenes/RoomScene';
 
+// ============================================================================
+// INMUNIZACIÓN A NIVEL DE PROTOTIPO (PANTALLA MORADA)
+// ============================================================================
+// Phaser vincula internamente los métodos onBlur/onFocus/onHidden/onVisible 
+// usando `.bind(this)` durante su fase de inicialización síncrona ("boot").
+// Para evitar de raíz que el juego se autopause o congele cuando se cierra el 
+// teclado y se desmonta la pantalla de registro (blur de ventana), sobreescribimos 
+// preventivamente estos métodos en el prototipo general ANTES de instanciar nada.
+if (typeof window !== 'undefined' && Phaser.Game) {
+  const gamePrototype = Phaser.Game.prototype as any;
+  gamePrototype.onBlur = function (this: any) {
+    this.hasFocus = true;
+    if (this.loop) {
+      this.loop.focus();
+    }
+  };
+  gamePrototype.onFocus = function (this: any) {
+    this.hasFocus = true;
+    if (this.loop) {
+      this.loop.focus();
+    }
+  };
+  gamePrototype.onHidden = function () {
+    // No pausar el bucle principal de render/lógica bajo ninguna circunstancia
+  };
+  gamePrototype.onVisible = function (this: any) {
+    if (this.loop) {
+      this.loop.resume();
+    }
+  };
+}
+
+// Hacemos lo mismo con los gestores de sonido nativos de Phaser para evitar cortes de audio
+if (typeof window !== 'undefined' && (Phaser as any).Sound) {
+  const soundNamespace = (Phaser as any).Sound;
+  if (soundNamespace.BaseSoundManager) {
+    soundNamespace.BaseSoundManager.prototype.onGameBlur = function () {};
+    soundNamespace.BaseSoundManager.prototype.onGameFocus = function () {};
+  }
+}
+
 /**
  * Configuración base del juego Phaser 4.
  *
@@ -50,6 +91,9 @@ const config: Phaser.Types.Core.GameConfig = {
   },
   autoFocus: true,
   banner: false,
+  audio: {
+    disableWebAudio: false,
+  },
   scene: [PreloadScene, HubScene, PillarScene, RoomScene],
 };
 
@@ -70,7 +114,7 @@ export default function StartGame(containerId: string): Phaser.Game {
     parent: containerId,
   });
 
-  // Prevenir que el juego se pause cuando pierde el foco (p. ej., al descalzar formularios)
+  // Limpieza redundante de listeners e instancias
   game.events.off('blur');
   game.events.off('focus');
   (game as any).onBlur = () => {};
