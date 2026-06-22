@@ -1,0 +1,11 @@
+{
+  "frameWidth": 520,
+  "frameHeight": 720,
+  "frames": [
+    "idle_0",
+    "idle_1",
+    "talk",
+    "point",
+    "emphasis"
+  ]
+}
