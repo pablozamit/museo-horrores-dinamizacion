@@ -71,7 +71,13 @@ export default function StartGame(containerId: string): Phaser.Game {
   });
 
   // Prevenir que el juego se pause cuando pierde el foco (p. ej., al descalzar formularios)
-  (game as any).disableVisibilityChange = true;
+  game.events.off('blur');
+  game.events.off('focus');
+  (game as any).onBlur = () => {};
+  (game as any).onHidden = () => {};
+  (game as any).onFocus = () => {};
+  (game as any).onVisible = () => {};
+
   if (game.sound) {
     (game.sound as any).pauseOnBlur = false;
   }
